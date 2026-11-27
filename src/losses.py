@@ -49,8 +49,22 @@ class SoftmaxWithLoss:
 
         검증: 모든 logits가 0이면 확률이 모두 1/10이므로 손실은 ln(10) = 2.3026 이 됩니다.
         """
-        # TODO: 위 1~4 순서대로 구현하세요.
-        raise NotImplementedError("SoftmaxWithLoss.forward를 구현하세요.")
+        # 행의 최댓값을 빼면 확률을 유지하면서 exp의 오버플로를 막을 수 있습니다.
+        row_max = np.max(logits, axis = 1, keepdims = True)
+        shifted_logits = logits - row_max
+        exp_logits = np.exp(shifted_logits)
+        row_sum = np.sum(exp_logits, axis = 1, keepdims = True)
+        y_prob = exp_logits / row_sum
+
+        # 역전파에서는 전체 클래스의 확률과 정답 레이블이 필요합니다.
+        self.y_prob = y_prob
+        self.y_true = y_true
+
+        # 이미지마다 정답 클래스의 확률을 고르고, log(0)을 피하기 위해 하한을 둡니다.
+        row_indices = np.arange(y_prob.shape[0])
+        correct_probs = y_prob[row_indices, y_true]
+        safe_probs = np.clip(correct_probs, 1e-7, 1.0)
+        return np.mean(-np.log(safe_probs))
 
     def backward(self):
         """

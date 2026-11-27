@@ -48,9 +48,12 @@ class Affine:
         예시 shape:
             x (4, 784) @ W (784, 128) -> (4, 128), 여기에 b (128,)가 각 행에 더해집니다.
         """
-        # TODO 1: backward에서 다시 써야 하므로 입력 x를 self.x에 저장하세요.
-        # TODO 2: x @ W + b 를 계산해 반환하세요. b는 broadcasting으로 모든 행에 더해집니다.
-        raise NotImplementedError("Affine.forward를 구현하세요.")
+        # 역전파에서 가중치의 기울기 dW를 계산할 때 순전파에 사용한 입력이 필요합니다.
+        self.x = x
+
+        # W의 각 열은 출력값 하나를 만들고, 같은 편향 벡터 b가 배치의 모든 행에 더해집니다.
+        out = x @ self.W + self.b
+        return out
 
     def backward(self, dout):
         """
