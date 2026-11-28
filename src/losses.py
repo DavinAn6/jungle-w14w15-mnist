@@ -51,26 +51,26 @@ class SoftmaxWithLoss:
         """
         # TODO: 위 1~4 순서대로 구현하세요.
         ## logits (N, 10)이 들어오겟지 
-        # 최댓값 찾기 
-        fufu = []
-        for idx in logits :
-            fufu.append(max(logits[idx]))
+        # softmax
+        for i, u in enumerate(logits) :
+            logits[i] = u - np.max(u)
+            logits[i] = np.exp(u)
 
-        for numb in fufu : 
-            logits = logits - numb
-        # softmax 
-        logits = np.exp(logits)
-        prob = logits / np.sum(logits)
+        # keepdims True 해줘야하는 이유? 
+        np_sum = np.sum(logits, axis=1, keepdims=True)
+        prob = logits / np_sum
+
+        # 왜 softmax 예측값이랑 결과세트 저장하는거지요? 
         self.y_prob = prob
         self.y_true = y_true
 
         # cross entropy
         batchsize = logits.shape[0]
-        result = np.log(self.y_prob[np.arange(batchsize), y_true])
-
+        
+        result =np.sum(-np.log(np.clip(self.y_prob[np.arange(batchsize), y_true], 1e-7, 1.0)))  / batchsize
+        return result
 
         
-        raise NotImplementedError("SoftmaxWithLoss.forward를 구현하세요.")
 
     def backward(self):
         """
