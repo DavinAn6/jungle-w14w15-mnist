@@ -49,7 +49,9 @@ class SoftmaxWithLoss:
 
         검증: 모든 logits가 0이면 확률이 모두 1/10이므로 손실은 ln(10) = 2.3026 이 됩니다.
         """
+        # Day 1 TODO [완료] 행별 Softmax, 역전파에 쓸 값 저장, 평균 교차 엔트로피 계산
         # 행의 최댓값을 빼면 확률을 유지하면서 exp의 오버플로를 막을 수 있습니다.
+        # axis=1로 클래스 방향을 계산하고, keepdims로 이미지마다 기준값 하나를 남깁니다.
         row_max = np.max(logits, axis = 1, keepdims = True)
         shifted_logits = logits - row_max
         exp_logits = np.exp(shifted_logits)
@@ -60,9 +62,10 @@ class SoftmaxWithLoss:
         self.y_prob = y_prob
         self.y_true = y_true
 
-        # 이미지마다 정답 클래스의 확률을 고르고, log(0)을 피하기 위해 하한을 둡니다.
+        # 행 번호는 이미지 순서, y_true는 각 행에서 고를 정답 클래스의 열 번호입니다.
         row_indices = np.arange(y_prob.shape[0])
         correct_probs = y_prob[row_indices, y_true]
+        # log(0)을 피하고, 이미지마다 -log(정답 확률)을 구한 뒤 배치 평균을 냅니다.
         safe_probs = np.clip(correct_probs, 1e-7, 1.0)
         return np.mean(-np.log(safe_probs))
 
