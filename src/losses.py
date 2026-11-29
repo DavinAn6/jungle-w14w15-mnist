@@ -50,7 +50,25 @@ class SoftmaxWithLoss:
         검증: 모든 logits가 0이면 확률이 모두 1/10이므로 손실은 ln(10) = 2.3026 이 됩니다.
         """
         # TODO: 위 1~4 순서대로 구현하세요.
-        raise NotImplementedError("SoftmaxWithLoss.forward를 구현하세요.")
+    
+        ## Max Shift
+        row_max = np.max(logits, axis=1, keepdims=True)     
+        logits = logits - row_max
+        
+        ## SoftMax             
+        logits = np.exp(logits)                         
+        row_sum = np.sum(logits, axis=1, keepdims=True)
+        self.y_prob = logits/row_sum
+        self.y_true = y_true 
+        
+        ## Cross Entropy Loss
+        correct_prob = self.y_prob[np.arange(logits.shape[0]), y_true]
+        clipped = np.clip(correct_prob, 1e-7, 1.0)
+        loss = -np.mean(np.log(clipped))
+        
+        return loss    
+        
+        
 
     def backward(self):
         """
@@ -69,4 +87,21 @@ class SoftmaxWithLoss:
         검증: dx의 전체 합은 0에 가까워야 합니다. 왜 그런지 설명할 수 있어야 합니다.
         """
         # TODO: 위 1~3 순서대로 구현하세요.
-        raise NotImplementedError("SoftmaxWithLoss.backward를 구현하세요.")
+        
+        ## forward에서 저장했던 self.y_prob (정답 확률) 복사
+        dx = self.y_prob.copy()
+        
+        ## Batch size 구하기
+        batch_size = self.y_prob.shape[0]
+        
+        
+        ## 각 배치의 정답 클래스 위치에서 1을 뺀다 (예측 확률 - 정답 확률). 새로 배열을 만들 필요는 없음.
+        dx[np.arange(batch_size), self.y_true] -= 1
+        
+        ## Batch size로 나누기
+        return dx/batch_size
+        
+        
+        
+        
+        

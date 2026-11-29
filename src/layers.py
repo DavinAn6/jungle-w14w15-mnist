@@ -77,7 +77,28 @@ class Affine:
         # TODO 2: self.db를 계산하세요. bias는 batch의 모든 샘플에 더해졌으므로
         #         gradient는 batch 방향으로 합쳐야 합니다.
         # TODO 3: dx를 계산해 반환하세요.
-        raise NotImplementedError("Affine.backward를 구현하세요.")
+        
+        ## forward에서 사용한 입력값, weight
+        x = self.x
+        W = self.W
+        
+        ## self.dW : Weight에 대한 Loss의 Gradient
+        ## self.dW = (transpose self.x) matrix multiplication with dout
+        self.dW = x.T @ dout
+        
+        ## self.db : Bias에 대한 Loss의 Gradient
+        ## axis=0 인자가 있어 행 방향(세로)으로 합산
+        self.db = dout.sum(axis = 0)
+        
+        ## dx : 입력값에 대한 Loss의 Gradient
+        ## dx = (transpose self.W) matrix multiplicatin with dout
+        dx = dout @ W.T
+        
+        return dx
+        
+        
+        
+        
 
 
 class BatchNorm:

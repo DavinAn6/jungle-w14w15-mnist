@@ -34,9 +34,15 @@ loss
 ### 2.1 Affine
 
 - `x @ W + b`에서 각 배열의 shape:
+    - x (batch, input dimension)
+    - W (input dimension, output dimension)
+    - b (output dimension, )
 - `dW = x.T @ dout`이 되는 이유:
+    - 
 - `db`를 batch 방향으로 합산하는 이유:
+    - 
 - forward 입력을 저장해야 하는 이유:
+    - Backward에서 dw를 계산할 때 Forward 때 입력값인 x가 필요
 
 ### 2.2 ReLU
 
@@ -45,10 +51,10 @@ loss
 
 ### 2.3 SoftmaxWithLoss
 
-- logits와 확률의 차이:
-- max-shift를 적용한 이유:
-- 모든 logits가 같을 때 loss가 `ln(10)`인 이유:
-- gradient가 `(확률 - 정답 one-hot) / batch_size`가 되는 의미:
+- logits와 확률의 차이: Logits는 점수이고, 확률은 Logits를 0~1 사이의 값으로 전환한 값이며 합이 1이다
+- max-shift를 적용한 이유: Softmax 결과는 유지하면서 exp() 계산 시 발생하는 Overflow를 방지하기 위해서
+- 모든 logits가 같을 때 loss가 `ln(10)`인 이유: 10개 클래스의 확률이 전부 0.1이 되어 Loss 점수는 -ln(0.1) = ln(10)이 된다
+- gradient가 `(확률 - 정답 one-hot) / batch_size`가 되는 의미: 
 
 ### 2.4 SGD와 학습 루프
 
