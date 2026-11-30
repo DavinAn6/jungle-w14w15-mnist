@@ -72,18 +72,21 @@ class SoftmaxWithLoss:
     def backward(self):
         """
         Returns:
-            dx: (batch_size, num_classes) logits에 대한 gradient
+            dx: (batch_size, num_classes) 각 logits에 대한 배치 평균 손실의 기울기.
 
-        Softmax와 Cross Entropy를 묶으면 gradient는 다음과 같이 단순해집니다.
+        이 과제에서는 Softmax와 교차 엔트로피를 합친 기울기 식을 사용합니다.
 
             dx = (예측 확률 - 정답 one-hot) / batch_size
 
-        구현 순서:
-            1) self.y_prob를 복사합니다. (원본을 수정하면 안 됩니다)
-            2) 각 샘플의 정답 클래스 위치에서 1을 뺍니다.
-            3) batch_size로 나눕니다. forward에서 batch 평균을 냈으므로 여기서도 나눠야 합니다.
-
-        검증: dx의 전체 합은 0에 가까워야 합니다. 왜 그런지 설명할 수 있어야 합니다.
+        이미지마다 확률의 합은 1이고 정답 칸에서만 1을 빼므로,
+        각 행의 기울기 합은 부동소수점 오차 범위에서 0입니다.
         """
-        # TODO: 위 1~3 순서대로 구현하세요.
-        raise NotImplementedError("SoftmaxWithLoss.backward를 구현하세요.")
+        # Day 2 TODO [완료] 저장된 확률표를 보존하도록 복사본에서 기울기를 계산합니다.
+        dx = self.y_prob.copy()
+        row_indices = np.arange(dx.shape[0])
+
+        # 이미지의 행 번호와 정답의 열 번호를 짝지어 정답 칸만 p - 1로 바꿉니다.
+        dx[row_indices, self.y_true] -= 1
+
+        # 배치 평균 손실에 맞춰 기울기도 이미지 수로 나눕니다.
+        return dx / dx.shape[0]

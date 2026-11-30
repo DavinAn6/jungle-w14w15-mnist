@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="525" viewBox="0 0 1320 707" role="img" aria-labelledby="title description">
+<title id="title">MNIST 모델이 배치 하나를 학습하는 과정</title>
+<desc id="description">Day 1 순전파와 평균 손실 계산, Day 2 역전파, Day 3 SGD 갱신. 갱신한 가중치와 편향으로 다음 배치를 처리한다.</desc>
+<defs>
+  <marker id="arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto">
+    <path d="M0 0 L5 2.5 L0 5 Z" fill="#324e70"/>
+  </marker>
+</defs>
+<rect width="1320" height="707" fill="#f2f5fa"/>
+<g font-family="'Malgun Gothic', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', Arial, sans-serif" fill="#172a46">
+  <text x="40" y="57" font-size="40" font-weight="750">MNIST 모델이 배치 하나를 학습하는 과정</text>
+  <text x="42" y="92" font-size="23" fill="#40546e">B는 한 배치에 들어 있는 이미지 장수다. 이미지 한 장은 28 × 28 픽셀이다.</text>
+
+  <g fill="#dce8fa">
+    <rect x="40" y="213" width="90" height="52" rx="12"/>
+    <rect x="40" y="418" width="90" height="52" rx="12"/>
+    <rect x="40" y="540" width="90" height="52" rx="12"/>
+  </g>
+  <g font-size="25" font-weight="750" fill="#234783" text-anchor="middle">
+    <text x="85" y="247">Day 1</text>
+    <text x="85" y="452">Day 2</text>
+    <text x="85" y="574">Day 3</text>
+  </g>
+  <path d="M148 122 H138 V351 H148" fill="none" stroke="#5b7eae" stroke-width="2.5"/>
+
+  <g fill="#fff" stroke="#c7d6ea">
+    <rect x="155" y="113" width="1125" height="126" rx="14"/>
+    <rect x="155" y="255" width="1125" height="104" rx="14"/>
+    <rect x="155" y="375" width="1125" height="130" rx="14"/>
+    <rect x="155" y="521" width="1125" height="90" rx="14"/>
+  </g>
+  <g stroke="#324e70" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M247 240 V252"/>
+    <path d="M247 360 V372"/>
+    <path d="M247 506 V518"/>
+  </g>
+
+  <g font-weight="750" font-size="27">
+    <rect x="170" y="151" width="154" height="50" rx="11" fill="#e5eefc"/>
+    <text x="247" y="184" fill="#234783" text-anchor="middle">1 순전파</text>
+    <rect x="170" y="282" width="154" height="50" rx="11" fill="#e1f2eb"/>
+    <text x="247" y="315" fill="#126052" text-anchor="middle">2 손실 계산</text>
+    <rect x="170" y="414" width="154" height="50" rx="11" fill="#eee7fa"/>
+    <text x="247" y="447" fill="#593788" text-anchor="middle">3 역전파</text>
+    <rect x="170" y="541" width="154" height="50" rx="11" fill="#fbedd8"/>
+    <text x="247" y="574" fill="#80501a" text-anchor="middle">4 갱신</text>
+  </g>
+
+  <g font-weight="730" font-size="25">
+    <text x="345" y="147">입력 픽셀</text>
+    <text x="550" y="147">첫 Affine</text>
+    <text x="770" y="147">ReLU</text>
+    <text x="980" y="147">둘째 Affine</text>
+  </g>
+  <g font-weight="700" font-size="24" fill="#234783">
+    <text x="345" y="183">(B, 784)</text>
+    <text x="550" y="183">(B, 128)</text>
+    <text x="770" y="183">(B, 128)</text>
+    <text x="980" y="183">(B, 10)</text>
+  </g>
+  <g fill="#40546e" font-size="21">
+    <text x="345" y="218">밝기값 784개</text>
+    <text x="550" y="218">중간값 128개</text>
+    <text x="770" y="218">0 이하인 값은 0으로</text>
+    <text x="980" y="218">숫자 0~9의 점수</text>
+  </g>
+  <g stroke="#324e70" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M474 175 H524"/>
+    <path d="M680 175 H746"/>
+    <path d="M888 175 H950"/>
+  </g>
+
+  <text x="345" y="293" font-size="26" font-weight="730">숫자별 점수 (B, 10) + 실제 정답 (B,) → 배치 평균 손실 하나</text>
+  <text x="345" y="331" font-size="22" fill="#126052">SoftmaxWithLoss · 이미지마다 정답 확률을 골라 손실을 구하고 평균을 낸다.</text>
+
+  <text x="345" y="409" font-size="26" font-weight="730">SoftmaxWithLoss → 둘째 Affine → ReLU → 첫 Affine</text>
+  <text x="345" y="448" font-size="22" fill="#593788">점수별 손실 기울기부터 구하고, 두 Affine에서 가중치·편향의 기울기 dW·db를 저장한다.</text>
+  <text x="345" y="481" font-size="22" fill="#593788">ReLU는 순전파에서 입력이 0 이하였던 위치의 기울기를 0으로 바꾼다.</text>
+
+  <text x="345" y="559" font-size="26" font-weight="730">SGD가 dW·db를 사용해 두 Affine의 가중치 W와 편향 b를 바꾼다.</text>
+  <text x="345" y="590" font-size="22" fill="#80501a">새 값 = 기존 값 − 학습률 × 기울기</text>
+
+  <rect x="155" y="630" width="1125" height="51" rx="13" fill="#e5eefc"/>
+  <text x="717" y="662" font-size="24" font-weight="700" fill="#234783" text-anchor="middle">갱신된 W와 b로 다음 배치의 순전파를 시작한다.</text>
+</g>
+</svg>

@@ -44,12 +44,17 @@ class ReLU:
     def backward(self, dout):
         """
         Args:
-            dout: 다음 층에서 넘어온 gradient. forward 출력과 같은 shape입니다.
+            dout: ReLU 출력에 대한 손실 기울기. 순전파 출력과 같은 shape입니다.
 
         Returns:
-            ReLU 입력에 대한 gradient. forward 때 x <= 0이었던 위치는 0입니다.
+            dx: ReLU 입력에 대한 손실 기울기. 순전파 입력과 같은 shape입니다.
 
-        생각해 볼 점: 왜 forward의 mask를 그대로 재사용할 수 있을까요?
+        순전파 입력이 음수였던 자리에서는 입력을 조금 바꿔도 출력이 0에 머뭅니다.
+        입력이 정확히 0일 때도 기울기를 0으로 둡니다. 두 위치를 저장한 mask로 찾습니다.
         """
-        # TODO: forward에서 저장한 self.mask를 이용해 gradient가 흐를 위치만 남기세요.
-        raise NotImplementedError("ReLU.backward를 구현하세요.")
+        # Day 2 TODO [완료] 뒤쪽 층에서 받은 기울기 원본을 보존합니다.
+        dx = dout.copy()
+
+        # 순전파 입력이 0 이하였던 자리만 막고 나머지 기울기는 넘깁니다.
+        dx[self.mask] = 0
+        return dx

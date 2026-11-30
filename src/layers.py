@@ -58,23 +58,24 @@ class Affine:
     def backward(self, dout):
         """
         Args:
-            dout: (batch_size, output_dim) 다음 층에서 넘어온 gradient
+            dout: (batch_size, output_dim) 이 층의 출력에 대한 손실 기울기.
 
         Returns:
-            dx: (batch_size, input_dim) 이 층의 입력에 대한 gradient
+            dx: (batch_size, input_dim) 이 층의 입력에 대한 손실 기울기. 앞 레이어로 전달합니다.
 
         Side effects:
-            self.dW: W와 같은 shape
-            self.db: b와 같은 shape
-
-        확인용 규칙:
-            dW.shape == W.shape, db.shape == b.shape, dx.shape == x.shape
+            self.dW: 가중치에 대한 손실 기울기. W와 같은 shape입니다.
+            self.db: 편향에 대한 손실 기울기. b와 같은 shape입니다.
         """
-        # TODO 1: self.dW를 계산하세요. forward에서 저장한 x와 dout을 사용합니다.
-        # TODO 2: self.db를 계산하세요. bias는 batch의 모든 샘플에 더해졌으므로
-        #         gradient는 batch 방향으로 합쳐야 합니다.
-        # TODO 3: dx를 계산해 반환하세요.
-        raise NotImplementedError("Affine.backward를 구현하세요.")
+        # Day 2 TODO 1 [완료] 순전파 입력과 출력 기울기를 곱해 배치 전체의 기여분을 합칩니다.
+        self.dW = self.x.T @ dout
+
+        # Day 2 TODO 2 [완료] 편향 하나를 모든 이미지가 공유하므로 같은 열의 기울기를 더합니다.
+        self.db = np.sum(dout, axis=0)
+
+        # Day 2 TODO 3 [완료] 각 입력에서 연결된 출력들의 기울기에 가중치를 곱해 더합니다.
+        dx = dout @ self.W.T
+        return dx
 
 
 class BatchNorm:

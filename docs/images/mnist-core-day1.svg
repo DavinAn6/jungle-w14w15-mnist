@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="634" viewBox="0 0 1440 932" role="img" aria-labelledby="title desc">
+<title id="title">Day 1 이미지의 입력값이 평균 손실이 되기까지</title>
+<desc id="desc">두 이미지에서 편향을 더하는 순전파, 두 번째 Affine의 입력 self.x, 정답 확률과 배치 평균 손실 계산.</desc>
+<rect width="1440" height="932" fill="#f2f5fa"/>
+<g font-family="'Malgun Gothic', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', Arial, sans-serif">
+<text x="48" y="69" fill="#182a44" font-size="43" font-weight="600">Day 1  ·  이미지의 입력값이 평균 손실이 되기까지</text>
+<text x="49" y="117" fill="#3d506a" font-size="27" font-weight="600">작은 예시의 후보는 숫자 0, 1, 2다. 첫째 이미지의 정답은 2, 둘째 이미지의 정답은 0이다.</text>
+<rect x="48" y="150" width="310" height="169" rx="14" fill="#e5eefc" stroke="#c7d6ea"/>
+<text x="66" y="187" fill="#234783" font-size="27" font-weight="750">입력 픽셀값</text>
+<text x="66" y="227" fill="#182a44" font-size="26" font-weight="600">첫째  [1.0, 1.0]</text>
+<text x="66" y="263" fill="#182a44" font-size="26" font-weight="600">둘째  [0.5, 1.0]</text>
+<text x="66" y="299" fill="#234783" font-size="22" font-weight="750">이미지 한 장당 값 2개</text>
+<text x="358" y="239" fill="#3d506a" font-size="33" font-weight="750">→</text>
+<rect x="392" y="150" width="310" height="169" rx="14" fill="#e5eefc" stroke="#c7d6ea"/>
+<text x="410" y="187" fill="#234783" font-size="27" font-weight="750">첫 번째 Affine</text>
+<text x="410" y="227" fill="#182a44" font-size="26" font-weight="600">첫째  [1.0, −2.0]</text>
+<text x="410" y="263" fill="#182a44" font-size="26" font-weight="600">둘째  [0.5, 1.0]</text>
+<text x="410" y="299" fill="#234783" font-size="22" font-weight="750">x @ W1 + b1</text>
+<text x="702" y="239" fill="#3d506a" font-size="33" font-weight="750">→</text>
+<rect x="736" y="150" width="310" height="169" rx="14" fill="#e1f2eb" stroke="#c7d6ea"/>
+<text x="754" y="187" fill="#126052" font-size="27" font-weight="750">ReLU</text>
+<text x="754" y="227" fill="#182a44" font-size="26" font-weight="600">첫째  [1.0, 0.0]</text>
+<text x="754" y="263" fill="#182a44" font-size="26" font-weight="600">둘째  [0.5, 1.0]</text>
+<text x="754" y="299" fill="#126052" font-size="22" font-weight="750">두 번째 Affine의 self.x</text>
+<text x="1046" y="239" fill="#3d506a" font-size="33" font-weight="750">→</text>
+<rect x="1080" y="150" width="310" height="169" rx="14" fill="#e5eefc" stroke="#c7d6ea"/>
+<text x="1098" y="187" fill="#234783" font-size="27" font-weight="750">두 번째 Affine</text>
+<text x="1098" y="227" fill="#182a44" font-size="26" font-weight="600">첫째  [−1, 0, 1]</text>
+<text x="1098" y="263" fill="#182a44" font-size="26" font-weight="600">둘째  [0.5, −1, 2.5]</text>
+<text x="1098" y="299" fill="#234783" font-size="22" font-weight="750">ReLU 출력 @ W2 + b2</text>
+<rect x="48" y="339" width="660" height="205" rx="14" fill="#ffffff" stroke="#c7d6ea"/>
+<rect x="728" y="339" width="664" height="205" rx="14" fill="#ffffff" stroke="#c7d6ea"/>
+<text x="70" y="381" fill="#234783" font-size="28" font-weight="750">첫 번째 Affine · 편향 b1 = [−2, 1]</text>
+<text x="70" y="417" fill="#3d506a" font-size="23" font-weight="600">가중치 곱의 결과에 같은 편향을 더한다.</text>
+<text x="70" y="456" fill="#182a44" font-size="25" font-weight="600">첫째  [3, −3] + [−2, 1] = [1, −2]</text>
+<text x="70" y="501" fill="#182a44" font-size="25" font-weight="600">둘째  [2.5, 0] + [−2, 1] = [0.5, 1]</text>
+<text x="750" y="381" fill="#234783" font-size="28" font-weight="750">두 번째 Affine · 편향 b2 = [0, 0, 0]</text>
+<text x="750" y="417" fill="#3d506a" font-size="23" font-weight="600">숫자 0, 1, 2의 점수에 편향을 하나씩 더한다.</text>
+<text x="750" y="456" fill="#182a44" font-size="25" font-weight="600">첫째  [−1, 0, 1] + [0, 0, 0] = [−1, 0, 1]</text>
+<text x="750" y="501" fill="#182a44" font-size="25" font-weight="600">둘째  [0.5, −1, 2.5] + [0, 0, 0] = [0.5, −1, 2.5]</text>
+<g transform="translate(0 250)">
+<rect x="48" y="310" width="1344" height="245" rx="14" fill="#fff" stroke="#c7d6ea"/>
+<text x="70" y="351" fill="#126052" font-size="30" font-weight="750">Softmax로 확률을 만들고, 각 이미지의 정답 칸을 한 개씩 고른다</text>
+<text x="72" y="400" fill="#3d506a" font-size="23" font-weight="750">이미지와 정답</text>
+<text x="324" y="400" fill="#3d506a" font-size="23" font-weight="750">숫자별 점수</text>
+<text x="598" y="400" fill="#3d506a" font-size="23" font-weight="750">숫자 0</text>
+<text x="748" y="400" fill="#3d506a" font-size="23" font-weight="750">숫자 1</text>
+<text x="897" y="400" fill="#3d506a" font-size="23" font-weight="750">숫자 2</text>
+<text x="1045" y="400" fill="#3d506a" font-size="23" font-weight="750">고른 정답 확률</text>
+<text x="1268" y="400" fill="#3d506a" font-size="23" font-weight="750">손실</text>
+<rect x="884" y="415" width="121" height="49" rx="14" fill="#fbedd8" stroke="none"/>
+<rect x="585" y="482" width="121" height="49" rx="14" fill="#fbedd8" stroke="none"/>
+<text x="72" y="448" fill="#234783" font-size="24" font-weight="650">첫째 · 숫자 2</text>
+<text x="324" y="448" fill="#234783" font-size="25" font-weight="650">[−1, 0, 1]</text>
+<text x="598" y="448" fill="#234783" font-size="25" font-weight="650">0.0900</text>
+<text x="748" y="448" fill="#234783" font-size="25" font-weight="650">0.2447</text>
+<text x="897" y="448" fill="#80501a" font-size="25" font-weight="650">0.6652</text>
+<text x="1045" y="448" fill="#80501a" font-size="25" font-weight="650">0.6652</text>
+<text x="1268" y="448" fill="#234783" font-size="25" font-weight="650">0.4076</text>
+<text x="72" y="515" fill="#234783" font-size="24" font-weight="650">둘째 · 숫자 0</text>
+<text x="324" y="515" fill="#234783" font-size="25" font-weight="650">[0.5, −1, 2.5]</text>
+<text x="598" y="515" fill="#80501a" font-size="25" font-weight="650">0.1161</text>
+<text x="748" y="515" fill="#234783" font-size="25" font-weight="650">0.0259</text>
+<text x="897" y="515" fill="#234783" font-size="25" font-weight="650">0.8580</text>
+<text x="1045" y="515" fill="#80501a" font-size="25" font-weight="650">0.1161</text>
+<text x="1268" y="515" fill="#234783" font-size="25" font-weight="650">2.1532</text>
+<rect x="48" y="576" width="1344" height="81" rx="14" fill="#e1f2eb" stroke="none"/>
+<text x="70" y="626" fill="#126052" font-size="32" font-weight="750">배치 평균 손실   (0.4076 + 2.1532) ÷ 2 ≈ 1.2804</text>
+</g>
+</g>
+</svg>

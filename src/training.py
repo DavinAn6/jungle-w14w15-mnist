@@ -56,9 +56,6 @@ def train(model, criterion, optimizer, x_train, y_train,
     Returns:
         loss_history: epoch별 평균 손실 리스트
     """
-    # 아래 한 줄은 구현을 시작할 때 삭제하세요.
-    raise NotImplementedError("train()의 TODO 1~4를 구현하세요.")
-
     rng = np.random.default_rng(seed)
     loss_history = []
     start_time = time.time()
@@ -67,18 +64,20 @@ def train(model, criterion, optimizer, x_train, y_train,
         batch_losses = []
 
         for x_batch, y_batch in iterate_minibatches(x_train, y_train, batch_size, rng=rng):
-            # TODO 1 (Forward): model에 x_batch를 학습 모드로 통과시켜 logits를 얻으세요.
-            #                   힌트: model.forward(..., train=True)
-            logits = None
+            # Day 3 TODO 1 [완료] 픽셀 배치를 학습 모드로 통과시켜 숫자별 점수를 구합니다.
+            logits = model.forward(x_batch, train=True)
 
-            # TODO 2 (Loss): criterion으로 logits와 y_batch의 손실을 계산해 loss에 담으세요.
-            loss = None
+            # Day 3 TODO 2 [완료] 점수와 정답으로 배치 평균 손실을 구합니다.
+            loss = criterion.forward(logits, y_batch)
 
-            # TODO 3 (Backward): criterion.backward()로 출력층 gradient를 만든 뒤
-            #                    model.backward()에 넘기세요. 이 호출로 model.grads가 채워집니다.
+            # Day 3 TODO 3 [완료] 점수 기울기를 역전파하고 층별 파라미터 기울기를 model.grads에 모읍니다.
+            dlogits = criterion.backward()
+            model.backward(dlogits)
 
-            # TODO 4 (Update): optimizer로 model.params를 model.grads만큼 갱신하세요.
+            # Day 3 TODO 4 [완료] 모델이 참조하는 파라미터를 갱신해 다음 배치에 반영합니다.
+            optimizer.update(model.params, model.grads)
 
+            # 갱신 전에 계산한 현재 배치의 평균 손실을 기록합니다.
             batch_losses.append(loss)
 
         epoch_loss = float(np.mean(batch_losses))
