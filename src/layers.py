@@ -54,7 +54,6 @@ class Affine:
         # TODO 2: x @ W + b 를 계산해 반환하세요. b는 broadcasting으로 모든 행에 더해집니다.
         self.x = x
         return np.dot(x, self.W) + self.b
-        # raise NotImplementedError("Affine.forward를 구현하세요.")
 
     def backward(self, dout):
         """
@@ -72,9 +71,13 @@ class Affine:
             dW.shape == W.shape, db.shape == b.shape, dx.shape == x.shape
         """
         # TODO 1: self.dW를 계산하세요. forward에서 저장한 x와 dout을 사용합니다.
+        dx = np.dot(self.x.T, dout) # 전치 해주는 이유? 
+        self.dx = dx 
         # TODO 2: self.db를 계산하세요. bias는 batch의 모든 샘플에 더해졌으므로
         #         gradient는 batch 방향으로 합쳐야 합니다.
+        self.db = np.sum(dout, axis=0)
         # TODO 3: dx를 계산해 반환하세요.
+        return dx
         raise NotImplementedError("Affine.backward를 구현하세요.")
 
 

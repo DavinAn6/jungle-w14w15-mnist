@@ -2,16 +2,24 @@
 
 매일 종료 전에 짧게 기록합니다. 동료 코드나 AI의 구현 제안을 보기 전에는 내가 시도한 내용을 먼저 남기세요.
 
-## Day N - YYYY-MM-DD
+## Day 1 - 2026-11-28
 
 ### 오늘 직접 구현한 것
 
--
+- Forward (actiavtion, losses, layers)
 
 ### 오늘 확인한 shape와 수식
 
-- 입력/출력 shape:
-- 손으로 확인한 계산:
+- 입력/출력 shape: 
+<br> &lt; Affine &gt; </br>
+input : (126, 784) 
+output : (10, 784)
+
+<br> &lt; Softmax + Cross Entropy &gt; </br>
+input : 
+output : 
+- 손으로 확인한 계산: 
+
 - 반드시 성립해야 하는 조건:
 
 ### 막힌 지점과 해결 과정
@@ -30,6 +38,11 @@
 
 ### 코드 없이 답할 질문 3개
 
-1.
-2.
-3.
+> 1. Affine.forward가 입력 x를 저장해야 하는 이유는 무엇인가?
+A : 
+
+> 2. logits와 (정답) 확률은 어떻게 다른가?
+A : 
+
+> 3. 모든 logits가 같을 때 loss가 ln(10)인 이유는 무엇인가?
+A : 

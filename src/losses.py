@@ -51,14 +51,17 @@ class SoftmaxWithLoss:
         """
         # TODO: 위 1~4 순서대로 구현하세요.
         ## logits (N, 10)이 들어오겟지 
-        # softmax
-        for i, u in enumerate(logits) :
-            logits[i] = u - np.max(u)
-            logits[i] = np.exp(u)
+        # softmax (w/ max shift)
+        # for i, u in enumerate(logits) :
+        #     logits[i] = u - np.max(u)
+        #     logits[i] = np.exp(u)
 
-        # keepdims True 해줘야하는 이유? 
-        np_sum = np.sum(logits, axis=1, keepdims=True)
-        prob = logits / np_sum
+
+        shift = logits - np.max(logits, axis=1 , keepdims=True)
+        exp_logits = np.exp(shift)
+        # keepdims True -> 벡터로 만들어버리기 때문
+        np_sum = np.sum(exp_logits, axis=1, keepdims=True)
+        prob = exp_logits / np_sum
 
         # 왜 softmax 예측값이랑 결과세트 저장하는거지요? 
         self.y_prob = prob
@@ -89,4 +92,7 @@ class SoftmaxWithLoss:
         검증: dx의 전체 합은 0에 가까워야 합니다. 왜 그런지 설명할 수 있어야 합니다.
         """
         # TODO: 위 1~3 순서대로 구현하세요.
-        raise NotImplementedError("SoftmaxWithLoss.backward를 구현하세요.")
+        dx = self.y_prob.copy()
+        batch_size = dx.shape[0]
+        dx[np.arange(batch_size), self.y_true] -=1
+        return dx / batch_size
