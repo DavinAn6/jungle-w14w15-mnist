@@ -56,8 +56,6 @@ def train(model, criterion, optimizer, x_train, y_train,
     Returns:
         loss_history: epoch별 평균 손실 리스트
     """
-    # 아래 한 줄은 구현을 시작할 때 삭제하세요.
-    raise NotImplementedError("train()의 TODO 1~4를 구현하세요.")
 
     rng = np.random.default_rng(seed)
     loss_history = []
@@ -67,18 +65,79 @@ def train(model, criterion, optimizer, x_train, y_train,
         batch_losses = []
 
         for x_batch, y_batch in iterate_minibatches(x_train, y_train, batch_size, rng=rng):
-            # TODO 1 (Forward): model에 x_batch를 학습 모드로 통과시켜 logits를 얻으세요.
+            # ✅ TODO 1 (Forward): model에 x_batch를 학습 모드로 통과시켜 logits를 얻으세요.
             #                   힌트: model.forward(..., train=True)
-            logits = None
+            """ 
+            하는 일 : 현재 모델의 가중치, 편향을 사용하여 logits 계산
+            내부 실행 순서 : Affine1 -> ReLU -> Affine2
+            train=True : 모델을 학습 모드로 실행한다는 뜻
+            """
+            logits = model.forward(x_batch, train=True)
 
-            # TODO 2 (Loss): criterion으로 logits와 y_batch의 손실을 계산해 loss에 담으세요.
-            loss = None
 
-            # TODO 3 (Backward): criterion.backward()로 출력층 gradient를 만든 뒤
+
+
+            # ✅ TODO 2 (Loss): criterion으로 logits와 y_batch의 손실을 계산해 loss에 담으세요.
+            """ 
+            SoftmaxWithLoss
+                1. Softmax로 logits를 확률로 변환
+                2. Cross Entropy로 정답에 대한 손실 계산
+                3. 배치 전체의 평균 Loss 계산
+            """
+            loss = criterion.forward(logits, y_batch)
+
+
+
+
+            # ✅ TODO 3 (Backward): criterion.backward()로 출력층 gradient를 만든 뒤
             #                    model.backward()에 넘기세요. 이 호출로 model.grads가 채워집니다.
+            """ 
+            output layer의 gradient 계산
+                방법 : Loss를 logits에 대해 미분 dlogits = (P-T)/B
+                반환 : (B, 10)
+            """
+            dlogits = criterion.backward()
+            """ 
+            dlogits부터 시작해서 각 단계를 역순으로 지나면서 gradient 계산
+            내부 실행 순서 : Affine2 -> ReLU -> Affine1
+            각 Affine에서 계산한 dW와 db는 model.grads에 저장
+                model.grads["W1"] : (784, 128)
+                model.grads["b1"] : (128,)
+                model.grads["W2"] : (128, 10)
+                model.grads["b2"] : (10,)
+            """
+            model.backward(dlogits)
 
-            # TODO 4 (Update): optimizer로 model.params를 model.grads만큼 갱신하세요.
 
+
+            # ✅ TODO 4 (Update): optimizer로 model.params를 model.grads만큼 갱신하세요.
+            """ 
+            현재 모델의 param 가져오기
+            params
+                ├── W1 : 첫 번째 Affine의 가중치
+                ├── b1 : 첫 번째 Affine의 편향
+                ├── W2 : 두 번째 Affine의 가중치
+                └── b2 : 두 번째 Affine의 편향
+            """
+            params = model.params
+            
+            """ 
+            Backward에서 구한 gradient 가져오기
+            """
+            grads = model.grads
+            """
+            Optimizer를 호출하여 param 갱신
+                우리는 SGD 사용해서 갱신 : param -= learning_rate * gradient
+                테스트에서는 Adam 결과와 비교
+                
+            기존 배열을 제자리에서 갱신하므로 다음 Forward부터 변경된 W, b 적용
+            """
+            optimizer.update(params, grads)
+
+
+            """ 
+            원래 있던 줄. 이번 배치에서 계산한 Loss 저장
+            """
             batch_losses.append(loss)
 
         epoch_loss = float(np.mean(batch_losses))

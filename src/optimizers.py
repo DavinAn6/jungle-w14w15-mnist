@@ -24,7 +24,7 @@ class SGD:
 
     def __init__(self, lr=0.1):
         """Args: lr: 한 번 업데이트할 때 gradient에 곱할 학습률."""
-        self.lr = lr
+        self.lr = lr ## learning rate
 
     def update(self, params, grads):
         """
@@ -44,7 +44,25 @@ class SGD:
             배열 내용을 직접 바꾸는 방식으로 구현하세요. (예: -= 연산자)
         """
         # TODO: params의 모든 key에 대해 gradient 반대 방향으로 제자리 갱신하세요.
-        raise NotImplementedError("SGD.update를 구현하세요.")
+        ## 모든 파라미터의 key를 순회
+        for key in params:
+            
+            ## 갱신할 파라미터 배열 갖고오기
+            param = params[key]
+        
+            ## 해당 파라미터의 gradient 갖고오기
+            grad = grads[key]
+            
+            ## gradient에 learning rate 곱하고 빼야할 변화량 계산
+            update_param = self.lr * grad
+            
+            ## gradient의 반대 방향으로 파라미터 갱신
+            ## -= 연산자로 기존 배열의 값만 변경
+            param -= update_param
+        
+        
+        
+        
 
 
 class Adam:
